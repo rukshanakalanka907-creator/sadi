@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sadi Tik Tok - AI Content Creation</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --black: #0f0f0f;
+    --dark: #1a1a2e;
+    --pink: #ff2d55;
+    --purple: #5856d6;
+    --blue: #007aff;
+    --cyan: #00d4ff;
+    --white: #ffffff;
+    --gray: #8e8e93;
+    --light-gray: #2c2c3e;
+  }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: var(--black);
+    color: var(--white);
+    overflow-x: hidden;
+  }
+  /* Navigation */
+  .navbar {
+    position: fixed; top: 0; width: 100%; z-index: 1000;
+    background: rgba(15,15,15,0.95);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    padding: 15px 0;
+  }
+  .nav-container {
+    max-width: 1200px; margin: 0 auto; padding: 0 20px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .logo {
+    font-size: 1.8rem; font-weight: 800;
+    background: linear-gradient(135deg, var(--pink), var(--purple), var(--blue));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text; letter-spacing: -1px;
+  }
+  .nav-links { display: flex; gap: 30px; align-items: center; }
+  .nav-links a {
+    color: var(--white); text-decoration: none; font-weight: 500;
+    transition: color 0.3s; font-size: 0.95rem;
+  }
+  .nav-links a:hover { color: var(--pink); }
+  .mobile-menu-btn {
+    display: none; background: none; border: none; color: var(--white);
+    font-size: 1.5rem; cursor: pointer;
+  }
+  /* Hero Section */
+  .hero {
+    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    position: relative; overflow: hidden; padding: 100px 20px 60px;
+  }
+  .hero-bg {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    background: linear-gradient(135deg, #0f0f0f 0%, #1a0a2e 50%, #0f0f0f 100%);
+    z-index: -2;
+  }
+  .hero-blobs {
+    position: absolute; width: 100%; height: 100%; top: 0; left: 0; z-index: -1;
+    overflow: hidden;
+  }
+  .blob {
+    position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.4;
+    animation: float 8s ease-in-out infinite;
+  }
+  .blob:nth-child(1) { width: 400px; height: 400px; background: var(--pink); top: -10%; left: -10%; animation-delay: 0s; }
+  .blob:nth-child(2) { width: 300px; height: 300px; background: var(--purple); bottom: -10%; right: -10%; animation-delay: 2s; }
+  .blob:nth-child(3) { width: 250px; height: 250px; background: var(--blue); top: 40%; left: 60%; animation-delay: 4s; }
+  @keyframes float {
+    0%,100% { transform: translate(0,0) scale(1); }
+    33% { transform: translate(30px,-30px) scale(1.1); }
+    66% { transform: translate(-20px,20px) scale(0.9); }
+  }
+  .hero-content { text-align: center; max-width: 800px; z-index: 1; }
+  .hero h1 {
+    font-size: 3.5rem; font-weight: 900; margin-bottom: 20px; line-height: 1.1;
+    background: linear-gradient(135deg, var(--white), var(--pink), var(--cyan));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  }
+  .hero p {
+    font-size: 1.3rem; color: var(--gray); margin-bottom: 40px; line-height: 1.6;
+  }
+  .hero-buttons { display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; }
+  .btn {
+    padding: 16px 36px; border-radius: 50px; font-size: 1rem; font-weight: 700;
+    border: none; cursor: pointer; transition: all 0.3s ease; text-decoration: none;
+    display: inline-flex; align-items: center; gap: 10px;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--pink), var(--purple));
+    color: var(--white); box-shadow: 0 10px 30px rgba(255,45,85,0.4);
+  }
+  .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 15px 40px rgba(255,45,85,0.6); }
+  .btn-secondary {
+    background: transparent; color: var(--white); border: 2px solid rgba(255,255,255,0.2);
+  }
+  .btn-secondary:hover { border-color: var(--cyan); color: var(--cyan); transform: translateY(-3px); }
+  .btn-upload {
+    background: linear-gradient(135deg, var(--blue), var(--cyan));
+    color: var(--white); box-shadow: 0 10px 30px rgba(0,122,255,0.4);
+  }
+  .btn-upload:hover { transform: translateY(-3px); box-shadow: 0 15px 40px rgba(0,122,255,0.6); }
+  /* Sections */
+  section { padding: 80px 20px; }
+  .container { max-width: 1200px; margin: 0 auto; }
+  .section-title {
+    font-size: 2.5rem; font-weight: 800; text-align: center; margin-bottom: 15px;
+    background: linear-gradient(135deg, var(--white), var(--pink));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  }
+  .section-subtitle { text-align: center; color: var(--gray); margin-bottom: 50px; font-size: 1.1rem; }
+  /* Creator Cards */
+  .creator-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 30px; }
+  .creator-card {
+    background: linear-gradient(145deg, rgba(255,255,255,0.05), rgba(255,255,255,0.02));
+    border: 1px solid rgba(255,255,255,0.08); border-radius: 24px; padding: 40px;
+    backdrop-filter: blur(10px); transition: all 0.4s ease;
+  }
+  .creator-card:hover {
+    transform: translateY(-10px); border-color: rgba(255,45,85,0.3);
+    box-shadow: 0 20px 60px rgba(255,45,85,0.15);
+  }
+  .creator-card h3 { font-size: 1.5rem; margin-bottom: 10px; color: var(--white); }
+  .creator-card p { color: var(--gray); margin-bottom: 25px; font-size: 0.95rem; }
+  /* Form Elements */
+  .form-group { margin-bottom: 20px; }
+  .form-group label { display: block; margin-bottom: 8px; font-weight: 600; color: var(--white); font-size: 0.9rem; }
+  .form-group input, .form-group select, .form-group textarea {
+    width: 100%; padding: 14px 18px; border-radius: 14px;
+    background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+    color: var(--white); font-size: 1rem; transition: all 0.3s;
+  }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+    outline: none; border-color: var(--pink); background: rgba(255,255,255,0.08);
+    box-shadow: 0 0 20px rgba(255,45,85,0.1);
+  }
+  .form-group input::placeholder, .form-group textarea::placeholder { color: #666; }
+  .file-upload {
+    border: 2px dashed rgba(255,255,255,0.2); border-radius: 16px;
+    padding: 40px 20px; text-align: center; cursor: pointer; transition: all 0.3s;
+    position: relative; overflow: hidden;
+  }
+  .file-upload:hover { border-color: var(--pink); background: rgba(255,45,85,0.05); }
+  .file-upload input[type="file"] { position: absolute; opacity: 0; width: 100%; height: 100%; top: 0; left: 0; cursor: pointer; }
+  .file-upload-icon { font-size: 2.5rem; margin-bottom: 10px; }
+  .file-upload-text { color: var(--gray); font-size: 0.95rem; }
+  .preview-area {
+    margin-top: 20px; border-radius: 16px; overflow: hidden;
+    background: rgba(0,0,0,0.3); min-height: 200px; display: flex;
+    align-items: center; justify-content: center; position: relative;
+  }
+  .preview-area img, .preview-area video {
+    max-width: 100%; max-height: 300px; border-radius: 12px; display: none;
+  }
+  .preview-placeholder { color: var(--gray); font-size: 0.9rem; }
+  /* Loading */
+  .loading-overlay {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0,0,0,0.9); z-index: 2000; display: none;
+    align-items: center; justify-content: center; flex-direction: column;
+  }
+  .loading-overlay.active { display: flex; }
+  .spinner {
+    width: 60px; height: 60px; border: 4px solid rgba(255,255,255,0.1);
+    border-top-color: var(--pink); border-radius: 50%;
+    animation: spin 1s linear infinite; margin-bottom: 20px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading-text { font-size: 1.2rem; color: var(--white); font-weight: 600; }
+  .loading-sub { color: var(--gray); margin-top: 10px; font-size: 0.9rem; }
+  /* Gallery */
+  .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 25px; }
+  .gallery-item {
+    border-radius: 20px; overflow: hidden; position: relative;
+    background: var(--light-gray); aspect-ratio: 9/16; cursor: pointer;
+    transition: all 0.4s ease;
+  }
+  .gallery-item:hover { transform: scale(1.03); box-shadow: 0 15px 40px rgba(255,45,85,0.2); }
+  .gallery-item img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s; }
+  .gallery-item:hover img { transform: scale(1.1); }
+  .gallery-overlay {
+    position: absolute; bottom: 0; left: 0; width: 100%; padding: 20px;
+    background: linear-gradient(transparent, rgba(0,0,0,0.9));
+    transform: translateY(100%); transition: transform 0.3s;
+  }
+  .gallery-item:hover .gallery-overlay { transform: translateY(0); }
+  .gallery-overlay h4 { font-size: 1rem; margin-bottom: 5px; }
+  .gallery-overlay span { font-size: 0.8rem; color: var(--pink); }
+  /* Dashboard */
+  .dashboard-tabs { display: flex; gap: 10px; justify-content: center; margin-bottom: 40px; flex-wrap: wrap; }
+  .tab-btn {
+    padding: 12px 28px; border-radius: 50px; border: 1px solid rgba(255,255,255,0.1);
+    background: rgba(255,255,255,0.05); color: var(--white); cursor: pointer;
+    font-weight: 600; transition: all 0.3s;
+  }
+  .tab-btn.active { background: linear-gradient(135deg, var(--pink), var(--purple)); border-color: transparent; }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+  .content-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 20px; }
+  .content-card {
+    background: rgba(255,255,255,0.03); border-radius: 16px; overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.05); transition: all 0.3s;
+  }
+  .content-card:hover { border-color: rgba(255,45,85,0.3); }
+  .content-card-img { width: 100%; aspect-ratio: 9/16; background: var(--light-gray); position: relative; }
+  .content-card-img img { width: 100%; height: 100%; object-fit: cover; }
+  .content-card-info { padding: 15px; }
+  .content-card-info h4 { font-size: 0.95rem; margin-bottom: 5px; }
+  .content-card-info p { font-size: 0.8rem; color: var(--gray); margin-bottom: 12px; }
+  .card-actions { display: flex; gap: 10px; }
+  .card-actions button {
+    flex: 1; padding: 8px; border-radius: 10px; border: none; cursor: pointer;
+    font-size: 0.8rem; font-weight: 600; transition: all 0.3s;
+  }
+  .btn-download { background: var(--blue); color: white; }
+  .btn-delete { background: rgba(255,45,85,0.2); color: var(--pink); }
+  .card-actions button:hover { opacity: 0.8; transform: scale(1.05); }
+  /* Contact */
+  .contact-form { max-width: 600px; margin: 0 auto; }
+  .contact-form .btn { width: 100%; justify-content: center; margin-top: 10px; }
+  /* Toast */
+  .toast {
+    position: fixed; bottom: 30px; right: 30px; padding: 16px 24px;
+    background: linear-gradient(135deg, var(--pink), var(--purple));
+    color: white; border-radius: 14px; font-weight: 600; z-index: 3000;
+    transform: translateX(150%); transition: transform 0.4s ease; box-shadow: 0 10px 30px rgba(255,45,85,0.4);
+  }
+  .toast.show { transform: translateX(0); }
+  /* Footer */
+  footer {
+    background: rgba(0,0,0,0.5); border-top: 1px solid rgba(255,255,255,0.05);
+    padding: 40px 20px; text-align: center; color: var(--gray); font-size: 0.9rem;
+  }
+  footer a { color: var(--pink); text-decoration: none; }
+  /* Modal */
+  .modal {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0,0,0,0.9); z-index: 2500; display: none;
+    align-items: center; justify-content: center; padding: 20px;
+  }
+  .modal.active { display: flex; }
+  .modal-content {
+    background: var(--dark); border-radius: 24px; max-width: 500px; width: 100%;
+    padding: 40px; border: 1px solid rgba(255,255,255,0.1); position: relative;
+  }
+  .modal-close {
+    position: absolute; top: 15px; right: 20px; background: none; border: none;
+    color: var(--gray); font-size: 1.5rem; cursor: pointer;
+  }
+  .modal-close:hover { color: var(--white); }
+  /* Responsive */
+  @media (max-width: 768px) {
+    .nav-links { display: none; position: absolute; top: 60px; right: 20px;
+      background: var(--dark); border-radius: 16px; padding: 20px; flex-direction: column;
+      border: 1px solid rgba(255,255,255,0.1); min-width: 200px;
+    }
+    .nav-links.show { display: flex; }
+    .mobile-menu-btn { display: block; }
+    .hero h1 { font-size: 2.2rem; }
+    .hero p { font-size: 1rem; }
+    .creator-grid { grid-template-columns: 1fr; }
+    .section-title { font-size: 1.8rem; }
+  }
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 8px; }
+  ::-webkit-scrollbar-track { background: var(--black); }
+  ::-webkit-scrollbar-thumb { background: var(--pink); border-radius: 4px; }
+  /* Animations */
+  .fade-in { opacity: 0; transform: translateY(30px); transition: all 0.6s ease; }
+  .fade-in.visible { opacity: 1; transform: translateY(0); }
+</style>
+<base target="_blank">
+</head>
+<body>
+
+<!-- Loading Overlay -->
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="spinner"></div>
+  <div class="loading-text">Creating your AI content...</div>
+  <div class="loading-sub" id="loadingSub">Processing video frames</div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- Navigation -->
+<nav class="navbar">
+  <div class="nav-container">
+    <div class="logo">Sadi Tik Tok</div>
+    <div class="nav-links" id="navLinks">
+      <a href="#home">Home</a>
+      <a href="#create">Create</a>
+      <a href="#gallery">Gallery</a>
+      <a href="#dashboard">Dashboard</a>
+      <a href="#contact">Contact</a>
+    </div>
+    <button class="mobile-menu-btn" id="mobileMenuBtn">☰</button>
+  </div>
+</nav>
+
+<!-- Hero Section -->
+<section class="hero" id="home">
+  <div class="hero-bg"></div>
+  <div class="hero-blobs">
+    <div class="blob"></div>
+    <div class="blob"></div>
+    <div class="blob"></div>
+  </div>
+  <div class="hero-content">
+    <h1>Create Amazing AI TikTok Videos & Photos in Seconds</h1>
+    <p>Transform your ideas into viral content with our powerful AI tools. No editing skills needed—just upload, generate, and share!</p>
+    <div class="hero-buttons">
+      <a href="#video-creator" class="btn btn-primary">🎬 Create Video</a>
+      <a href="#photo-creator" class="btn btn-secondary">📸 Create Photo</a>
+      <a href="#create" class="btn btn-upload">☁️ Upload Image</a>
+    </div>
+  </div>
+</section>
+
+<!-- Create Section -->
+<section id="create">
+  <div class="container">
+    <h2 class="section-title fade-in">AI Content Creator</h2>
+    <p class="section-subtitle fade-in">Choose your creation tool below</p>
+    <div class="creator-grid">
+      <!-- Video Creator -->
+      <div class="creator-card fade-in" id="video-creator">
+        <h3>🎬 AI TikTok Video Creator</h3>
+        <p>Upload a photo and turn it into a stunning TikTok video with AI effects.</p>
+        <div class="form-group">
+          <label>Upload Photo</label>
+          <div class="file-upload" id="videoFileUpload">
+            <input type="file" id="videoUpload" accept="image/*">
+            <div class="file-upload-icon">📁</div>
+            <div class="file-upload-text">Click or drag photo here</div>
+          </div>
+        </div>
+        <div class="preview-area" id="videoPreviewArea">
+          <span class="preview-placeholder">Preview will appear here</span>
+          <img id="videoPreviewImg" alt="Preview">
+        </div>
+        <div class="form-group" style="margin-top:20px">
+          <label>Video Title</label>
+          <input type="text" id="videoTitle" placeholder="Enter video title...">
+        </div>
+        <div class="form-group">
+          <label>Video Style</label>
+          <select id="videoStyle">
+            <option value="trending">Trending TikTok Style</option>
+            <option value="romantic">Romantic Style</option>
+            <option value="funny">Funny Style</option>
+            <option value="cinematic">Cinematic Style</option>
+          </select>
+        </div>
+        <button class="btn btn-primary" style="width:100%; justify-content:center; margin-top:10px;" onclick="generateVideo()">✨ Generate Video</button>
+        <button class="btn btn-secondary" style="width:100%; justify-content:center; margin-top:10px; display:none;" id="downloadVideoBtn" onclick="downloadContent('video')">⬇️ Download Video</button>
+      </div>
+      <!-- Photo Creator -->
+      <div class="creator-card fade-in" id="photo-creator">
+        <h3>📸 AI Photo Creator</h3>
+        <p>Transform your photos with AI-powered styles and effects.</p>
+        <div class="form-group">
+          <label>Upload Photo</label>
+          <div class="file-upload" id="photoFileUpload">
+            <input type="file" id="photoUpload" accept="image/*">
+            <div class="file-upload-icon">📁</div>
+            <div class="file-upload-text">Click or drag photo here</div>
+          </div>
+        </div>
+        <div class="preview-area" id="photoPreviewArea">
+          <span class="preview-placeholder">Preview will appear here</span>
+          <img id="photoPreviewImg" alt="Preview">
+        </div>
+        <div class="form-group" style="margin-top:20px">
+          <label>AI Prompt</label>
+          <input type="text" id="photoPrompt" placeholder="e.g. Make me look stylish">
+        </div>
+        <div class="form-group">
+          <label>Quick Prompts</label>
+          <select id="quickPrompt" onchange="document.getElementById('photoPrompt').value=this.value">
+            <option value="">Select a quick prompt...</option>
+            <option value="Make me look stylish">Make me look stylish</option>
+            <option value="Create anime style photo">Create anime style photo</option>
+            <option value="Professional portrait">Professional portrait</option>
+            <option value="Cyberpunk neon style">Cyberpunk neon style</option>
+            <option value="Vintage 90s aesthetic">Vintage 90s aesthetic</option>
+          </select>
+        </div>
+        <button class="btn btn-primary" style="width:100%; justify-content:center; margin-top:10px;" onclick="generatePhoto()">✨ Generate Photo</button>
+        <button class="btn btn-secondary" style="width:100%; justify-content:center; margin-top:10px; display:none;" id="downloadPhotoBtn" onclick="downloadContent('photo')">⬇️ Download Photo</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Gallery Section -->
+<section id="gallery">
+  <div class="container">
+    <h2 class="section-title fade-in">Template Gallery</h2>
+    <p class="section-subtitle fade-in">Explore trending templates and styles</p>
+    <div class="gallery-grid" id="galleryGrid">
+      <!-- Gallery items generated by JS -->
+    </div>
+  </div>
+</section>
+
+<!-- Dashboard Section -->
+<section id="dashboard">
+  <div class="container">
+    <h2 class="section-title fade-in">My Dashboard</h2>
+    <p class="section-subtitle fade-in">Manage your created content</p>
+    <div class="dashboard-tabs fade-in">
+      <button class="tab-btn active" onclick="switchTab('videos')">🎬 Videos</button>
+      <button class="tab-btn" onclick="switchTab('photos')">📸 Photos</button>
+      <button class="tab-btn" onclick="switchTab('history')">📥 Downloads</button>
+    </div>
+    <div class="tab-content active" id="tab-videos">
+      <div class="content-list" id="videoList"></div>
+    </div>
+    <div class="tab-content" id="tab-photos">
+      <div class="content-list" id="photoList"></div>
+    </div>
+    <div class="tab-content" id="tab-history">
+      <div class="content-list" id="historyList"></div>
+    </div>
+  </div>
+</section>
+
+<!-- Contact Section -->
+<section id="contact">
+  <div class="container">
+    <h2 class="section-title fade-in">Get In Touch</h2>
+    <p class="section-subtitle fade-in">Have questions? We'd love to hear from you</p>
+    <form class="contact-form fade-in" id="contactForm" onsubmit="handleContact(event)">
+      <div class="form-group">
+        <label>Your Name</label>
+        <input type="text" id="contactName" placeholder="John Doe" required>
+      </div>
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" id="contactEmail" placeholder="john@example.com" required>
+      </div>
+      <div class="form-group">
+        <label>Message</label>
+        <textarea id="contactMessage" rows="5" placeholder="Tell us what you think..." required></textarea>
+      </div>
+      <button type="submit" class="btn btn-primary">📨 Send Message</button>
+    </form>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <p>© 2026 Sadi Tik Tok. All rights reserved. | <a href="#home">Back to top ↑</a></p>
+</footer>
+
+<!-- Preview Modal -->
+<div class="modal" id="previewModal">
+  <div class="modal-content">
+    <button class="modal-close" onclick="closeModal()">&times;</button>
+    <h3 id="modalTitle">Preview</h3>
+    <div class="preview-area" style="margin-top:20px; min-height:300px;">
+      <img id="modalImg" style="display:none; max-width:100%; border-radius:12px;">
+    </div>
+  </div>
+</div>
+
+<script>
+// ===================== DATA & STATE =====================
+let state = {
+  videos: JSON.parse(localStorage.getItem('sadi_videos') || '[]'),
+  photos: JSON.parse(localStorage.getItem('sadi_photos') || '[]'),
+  history: JSON.parse(localStorage.getItem('sadi_history') || '[]')
+};
+
+const galleryData = [
+  { title: 'Neon Dreams', style: 'Trending', color: '#ff2d55' },
+  { title: 'Love Story', style: 'Romantic', color: '#5856d6' },
+  { title: 'Comedy Gold', style: 'Funny', color: '#ffcc00' },
+  { title: 'Cinematic Vibes', style: 'Cinematic', color: '#007aff' },
+  { title: 'Anime Magic', style: 'Anime', color: '#ff2d55' },
+  { title: 'Retro Wave', style: 'Vintage', color: '#5856d6' },
+  { title: 'Cyber City', style: 'Cyberpunk', color: '#00d4ff' },
+  { title: 'Portrait Pro', style: 'Professional', color: '#ff2d55' }
+];
+
+// ===================== UTILITIES =====================
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+function showLoading(text, sub) {
+  document.getElementById('loadingText').textContent = text || 'Creating your AI content...';
+  document.getElementById('loadingSub').textContent = sub || 'Processing...';
+  document.getElementById('loadingOverlay').classList.add('active');
+}
+
+function hideLoading() {
+  document.getElementById('loadingOverlay').classList.remove('active');
+}
+
+function saveState() {
+  localStorage.setItem('sadi_videos', JSON.stringify(state.videos));
+  localStorage.setItem('sadi_photos', JSON.stringify(state.photos));
+  localStorage.setItem('sadi_history', JSON.stringify(state.history));
+}
+
+function generateId() { return Date.now().toString(36) + Math.random().toString(36).substr(2); }
+
+// ===================== FILE UPLOADS =====================
+function setupUpload(inputId, previewId, areaId) {
+  const input = document.getElementById(inputId);
+  const preview = document.getElementById(previewId);
+  const area = document.getElementById(areaId);
+  input.addEventListener('change', function() {
+    const file = this.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      preview.src = e.target.result;
+      preview.style.display = 'block';
+      area.querySelector('.preview-placeholder').style.display = 'none';
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+setupUpload('videoUpload', 'videoPreviewImg', 'videoPreviewArea');
+setupUpload('photoUpload', 'photoPreviewImg', 'photoPreviewArea');
+
+// ===================== VIDEO GENERATOR =====================
+function generateVideo() {
+  const title = document.getElementById('videoTitle').value.trim();
+  const style = document.getElementById('videoStyle').value;
+  const preview = document.getElementById('videoPreviewImg');
+  if (!preview.src || preview.src === window.location.href) { showToast('Please upload a photo first!'); return; }
+  if (!title) { showToast('Please enter a video title!'); return; }
+
+  showLoading('Generating AI Video...', 'Applying ' + style + ' style effects');
+  const subs = ['Analyzing facial features...', 'Applying style filters...', 'Rendering video frames...', 'Adding transitions...', 'Finalizing output...'];
+  let i = 0;
+  const interval = setInterval(() => { if (i < subs.length) { document.getElementById('loadingSub').textContent = subs[i]; i++; } }, 800);
+
+  setTimeout(() => {
+    clearInterval(interval); hideLoading();
+    const videoData = { id: generateId(), title, style, src: preview.src, date: new Date().toLocaleDateString() };
+    state.videos.unshift(videoData);
+    state.history.unshift({ type: 'video', title, date: new Date().toLocaleDateString(), id: videoData.id });
+    saveState();
+    document.getElementById('downloadVideoBtn').style.display = 'flex';
+    showToast('Video created successfully!');
+    renderDashboard();
+  }, 4500);
+}
+
+// ===================== PHOTO GENERATOR =====================
+function generatePhoto() {
+  const prompt = document.getElementById('photoPrompt').value.trim();
+  const preview = document.getElementById('photoPreviewImg');
+  if (!preview.src || preview.src === window.location.href) { showToast('Please upload a photo first!'); return; }
+  if (!prompt) { showToast('Please enter an AI prompt!'); return; }
+
+  showLoading('Generating AI Photo...', 'Processing: ' + prompt);
+  const subs = ['Analyzing image...', 'Applying AI model...', 'Enhancing details...', 'Color grading...', 'Finalizing...'];
+  let i = 0;
+  const interval = setInterval(() => { if (i < subs.length) { document.getElementById('loadingSub').textContent = subs[i]; i++; } }, 700);
+
+  setTimeout(() => {
+    clearInterval(interval); hideLoading();
+    const photoData = { id: generateId(), prompt, src: preview.src, date: new Date().toLocaleDateString() };
+    state.photos.unshift(photoData);
+    state.history.unshift({ type: 'photo', title: prompt, date: new Date().toLocaleDateString(), id: photoData.id });
+    saveState();
+    document.getElementById('downloadPhotoBtn').style.display = 'flex';
+    showToast('Photo created successfully!');
+    renderDashboard();
+  }, 4000);
+}
+
+// ===================== DOWNLOAD =====================
+function downloadContent(type) {
+  const preview = document.getElementById(type === 'video' ? 'videoPreviewImg' : 'photoPreviewImg');
+  if (!preview.src) return;
+  const a = document.createElement('a');
+  a.href = preview.src;
+  a.download = 'sadi-tiktok-' + type + '-' + Date.now() + '.png';
+  a.click();
+  showToast('Download started!');
+}
+
+function downloadItem(src, name) {
+  const a = document.createElement('a'); a.href = src; a.download = name; a.click();
+  showToast('Download started!');
+}
+
+// ===================== DASHBOARD =====================
+function switchTab(tab) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  event.target.classList.add('active');
+  document.getElementById('tab-' + tab).classList.add('active');
+}
+
+function deleteItem(type, id) {
+  if (!confirm('Delete this item?')) return;
+  state[type] = state[type].filter(item => item.id !== id);
+  saveState(); renderDashboard(); showToast('Item deleted!');
+}
+
+function renderDashboard() {
+  const vList = document.getElementById('videoList');
+  const pList = document.getElementById('photoList');
+  const hList = document.getElementById('historyList');
+
+  vList.innerHTML = state.videos.length ? state.videos.map(v => `
+    <div class="content-card">
+      <div class="content-card-img"><img src="${v.src}" alt="${v.title}"></div>
+      <div class="content-card-info">
+        <h4>${v.title}</h4>
+        <p>${v.style} • ${v.date}</p>
+        <div class="card-actions">
+          <button class="btn-download" onclick="downloadItem('${v.src}','${v.title}.png')">Download</button>
+          <button class="btn-delete" onclick="deleteItem('videos','${v.id}')">Delete</button>
+        </div>
+      </div>
+    </div>
+  `).join('') : '<p style="color:var(--gray); text-align:center; grid-column:1/-1;">No videos yet. Create one above!</p>';
+
+  pList.innerHTML = state.photos.length ? state.photos.map(p => `
+    <div class="content-card">
+      <div class="content-card-img"><img src="${p.src}" alt="${p.prompt}"></div>
+      <div class="content-card-info">
+        <h4>${p.prompt}</h4>
+        <p>${p.date}</p>
+        <div class="card-actions">
+          <button class="btn-download" onclick="downloadItem('${p.src}','${p.prompt}.png')">Download</button>
+          <button class="btn-delete" onclick="deleteItem('photos','${p.id}')">Delete</button>
+        </div>
+      </div>
+    </div>
+  `).join('') : '<p style="color:var(--gray); text-align:center; grid-column:1/-1;">No photos yet. Create one above!</p>';
+
+  hList.innerHTML = state.history.length ? state.history.map(h => `
+    <div class="content-card">
+      <div class="content-card-info" style="padding:20px;">
+        <h4>${h.type === 'video' ? '🎬' : '📸'} ${h.title}</h4>
+        <p>${h.date}</p>
+      </div>
+    </div>
+  `).join('') : '<p style="color:var(--gray); text-align:center; grid-column:1/-1;">No download history yet.</p>';
+}
+
+// ===================== GALLERY =====================
+function renderGallery() {
+  const grid = document.getElementById('galleryGrid');
+  grid.innerHTML = galleryData.map((item, idx) => `
+    <div class="gallery-item" onclick="openModal('${item.title}', '${item.color}')">
+      <div style="width:100%;height:100%;background:linear-gradient(135deg, ${item.color}22, ${item.color}44); display:flex; align-items:center; justify-content:center; flex-direction:column;">
+        <div style="font-size:3rem; margin-bottom:10px;">${['🎬','💕','😂','🎥','✨','📼','🌃','📸'][idx]}</div>
+        <div style="font-weight:700; color:${item.color};">${item.title}</div>
+      </div>
+      <div class="gallery-overlay">
+        <h4>${item.title}</h4>
+        <span>${item.style} Style</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ===================== MODAL =====================
+function openModal(title, color) {
+  document.getElementById('modalTitle').textContent = title;
+  document.getElementById('modalImg').style.display = 'none';
+  document.getElementById('previewModal').classList.add('active');
+}
+function closeModal() { document.getElementById('previewModal').classList.remove('active'); }
+
+// ===================== CONTACT =====================
+function handleContact(e) {
+  e.preventDefault();
+  const name = document.getElementById('contactName').value.trim();
+  const email = document.getElementById('contactEmail').value.trim();
+  const msg = document.getElementById('contactMessage').value.trim();
+  if (name.length < 2) { showToast('Name must be at least 2 characters'); return; }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showToast('Please enter a valid email'); return; }
+  if (msg.length < 10) { showToast('Message must be at least 10 characters'); return; }
+  showLoading('Sending message...', 'Please wait');
+  setTimeout(() => { hideLoading(); showToast('Message sent! We will reply soon.'); e.target.reset(); }, 1500);
+}
+
+// ===================== MOBILE MENU =====================
+document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+  document.getElementById('navLinks').classList.toggle('show');
+});
+
+// ===================== SCROLL ANIMATIONS =====================
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('visible'); });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+// ===================== INIT =====================
+renderGallery();
+renderDashboard();
+
+// Close modal on outside click
+document.getElementById('previewModal').addEventListener('click', e => {
+  if (e.target === document.getElementById('previewModal')) closeModal();
+});
+
+// Close mobile menu on link click
+document.querySelectorAll('.nav-links a').forEach(link => {
+  link.addEventListener('click', () => document.getElementById('navLinks').classList.remove('show'));
+});
+</script>
+</body>
+</html>
